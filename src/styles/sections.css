@@ -745,6 +745,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* a kind of color (Display Text: Color / Gradient), then its choices */
+.segmented + .swatches {
+  margin-top: 14px;
+}
 .swatch {
   position: relative;
   display: grid;

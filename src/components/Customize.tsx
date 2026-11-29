@@ -4,41 +4,28 @@ import { useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent,
 import { FONTS, loadFont, type FontId } from '../lib/fonts'
 import { GRADIENTS, PLAIN_COLORS, VIDEO, wallpaperLook, type GradientId, type WallpaperId } from '../lib/wallpapers'
 import { MoonIcon, SunIcon } from './Icons'
-import { DEFAULT_MOCK, PALETTES, type DisplayStyle, type MockSettings, type PaletteId } from '../lib/mock'
+import { ACCENT, DEFAULT_MOCK, PALETTES, SWATCHES, type DisplayFill, type DisplayStyle, type MockSettings, type PaletteId } from '../lib/mock'
 import { NewTabMock } from './NewTabMock'
 
-// YourTab's suggested accents (features/settings/store/schema.ts ACCENTS)
-const ACCENTS = [
-  { name: 'Crimson', color: '#e5484d' },
-  { name: 'Orange', color: '#fb542b' },
-  { name: 'Amber', color: '#f59e0b' },
-  { name: 'Sunflower', color: '#ffc61a' },
-  { name: 'Lime', color: '#8fc73e' },
-  { name: 'Green', color: '#30a46c' },
-  { name: 'Teal', color: '#12a594' },
-  { name: 'Cyan', color: '#00a2c7' },
-  { name: 'Blue', color: '#007aff' },
-  { name: 'Indigo', color: '#5b5bd6' },
-  { name: 'Violet', color: '#8e4ec6' },
-  { name: 'Orchid', color: '#ab4aba' },
-  { name: 'Magenta', color: '#d6409f' },
-  { name: 'Pink', color: '#e93d82' },
-  { name: 'Mocha', color: '#a07553' },
-  { name: 'Slate', color: '#697586' },
+// Display Text, as in the extension (DISPLAY_FILLS and DISPLAY_STYLES in its settings schema)
+const FILLS: { id: DisplayFill; name: string }[] = [
+  { id: 'theme', name: 'Auto' },
+  { id: 'color', name: 'Color' },
+  { id: 'gradient', name: 'Gradient' },
 ]
 const STYLES: { id: DisplayStyle; name: string }[] = [
+  { id: 'none', name: 'None' },
   { id: 'shimmer', name: 'Shimmer' },
   { id: 'aurora', name: 'Aurora' },
   { id: 'glow', name: 'Glow' },
   { id: 'spotlight', name: 'Spotlight' },
-  { id: 'static', name: 'Static' },
 ]
 const GRADIENT_IDS = Object.keys(GRADIENTS) as GradientId[]
 const WALLPAPERS: WallpaperId[] = ['video', 'default', 'plain', ...GRADIENT_IDS, ...PLAIN_COLORS.map((c) => c.id)]
 
-type Tab = 'colors' | 'wallpaper' | 'home' | 'headline'
+type Tab = 'look' | 'wallpaper' | 'home' | 'headline'
 const TABS: { id: Tab; name: string }[] = [
-  { id: 'colors', name: 'Colors' },
+  { id: 'look', name: 'Look' },
   { id: 'wallpaper', name: 'Wallpaper' },
   { id: 'home', name: 'Home' },
   { id: 'headline', name: 'Headline' },
@@ -64,37 +51,37 @@ const MOODS: { name: string; swatch: string; set: Partial<MockSettings> }[] = [
   {
     name: 'Calm',
     swatch: 'linear-gradient(135deg, #f6f8fb, #d6e2f2)',
-    set: { theme: 'light', wallpaper: 'porcelain', accent: '#007aff', glass: true, font: 'inter', layout: 'grid', shape: 'squircle', style: 'shimmer', palette: 'ocean', face: false },
+    set: { theme: 'light', wallpaper: 'porcelain', glass: true, font: 'inter', layout: 'grid', shape: 'squircle', fill: 'gradient', palette: 'ocean', style: 'shimmer', face: false },
   },
   {
     name: 'Night owl',
     swatch: 'linear-gradient(135deg, #121214, #6b5636)',
-    set: { theme: 'dark', wallpaper: 'obsidian', accent: '#f59e0b', glass: true, font: 'geist', layout: 'dock', shape: 'squircle', style: 'glow', palette: 'gold', face: false },
+    set: { theme: 'dark', wallpaper: 'obsidian', glass: true, font: 'geist', layout: 'dock', shape: 'squircle', fill: 'gradient', palette: 'gold', style: 'glow', face: false },
   },
   {
     name: 'Cinematic',
     swatch: `#101818 url(${VIDEO.poster}) center / cover`,
-    set: { theme: 'dark', wallpaper: 'video', accent: '#12a594', glass: true, font: 'outfit', layout: 'dock', shape: 'circle', style: 'spotlight', palette: 'lagoon', face: false },
+    set: { theme: 'dark', wallpaper: 'video', glass: true, font: 'outfit', layout: 'dock', shape: 'circle', fill: 'gradient', palette: 'lagoon', style: 'spotlight', face: false },
   },
   {
     name: 'Playful',
     swatch: 'linear-gradient(135deg, #e93d82, #ff8a3d)',
-    set: { theme: 'light', accent: '#e93d82', font: 'nunito-sans', layout: 'grid', shape: 'circle', face: true },
+    set: { theme: 'light', faceColor: '#e93d82', font: 'nunito-sans', layout: 'grid', shape: 'circle', face: true },
   },
   {
     name: 'Bold',
     swatch: 'linear-gradient(135deg, #150d14, #6e1d3a, #35184a)',
-    set: { theme: 'dark', wallpaper: 'velvet', accent: '#d6409f', glass: true, font: 'montserrat', layout: 'grid', shape: 'circle', style: 'aurora', palette: 'berry', face: false },
+    set: { theme: 'dark', wallpaper: 'velvet', glass: true, font: 'montserrat', layout: 'grid', shape: 'circle', fill: 'gradient', palette: 'berry', style: 'aurora', face: false },
   },
 ]
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]
 
 /** A preview of a wallpaper, for its swatch. */
-function wallpaperPreview(id: WallpaperId, accent: string): CSSProperties {
+function wallpaperPreview(id: WallpaperId): CSSProperties {
   if (id === 'video') return { background: `#101818 url(${VIDEO.poster}) center / cover` }
   if (id === 'default')
     return {
-      background: `radial-gradient(80% 70% at 30% 10%, color-mix(in srgb, ${accent} 45%, transparent), transparent 70%), radial-gradient(60% 60% at 90% 100%, color-mix(in srgb, ${accent} 25%, transparent), transparent 70%), var(--surface)`,
+      background: `radial-gradient(80% 70% at 30% 10%, color-mix(in srgb, ${ACCENT} 45%, transparent), transparent 70%), radial-gradient(60% 60% at 90% 100%, color-mix(in srgb, ${ACCENT} 25%, transparent), transparent 70%), var(--surface)`,
     }
   if (id === 'plain') return { background: 'linear-gradient(135deg, #ffffff 50%, #202124 50%)' }
   return { background: wallpaperLook(id).css! }
@@ -149,11 +136,29 @@ function Switch({ label, checked, onChange, hint }: { label: string; checked: bo
   )
 }
 
+/** The suggested colors, then any color (ColorChoices in the extension). */
+function ColorSwatches({ name, label, value, onChange }: { name: string; label: string; value: string; onChange: (color: string) => void }) {
+  const preset = SWATCHES.some((c) => c.color === value)
+  return (
+    <div className="swatches">
+      {SWATCHES.map((c) => (
+        <label key={c.color} className="swatch" style={{ '--sw': c.color } as CSSProperties} title={c.name}>
+          <input type="radio" name={name} value={c.color} checked={value === c.color} onChange={() => onChange(c.color)} />
+          <span className="sr-only">{c.name}</span>
+        </label>
+      ))}
+      <label className={`swatch swatch--custom${preset ? '' : ' is-on'}`} style={{ '--sw': preset ? undefined : value } as CSSProperties} title="Any color">
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label={`${label}: pick any color`} />
+      </label>
+    </div>
+  )
+}
+
 export function Customize() {
   const system = useSystemTheme()
   const [picked, setPicked] = useState<Partial<MockSettings>>(START)
   const [mood, setMood] = useState<string | null>(null)
-  const [tab, setTab] = useState<Tab>('colors')
+  const [tab, setTab] = useState<Tab>('look')
   const s: MockSettings = { ...DEFAULT_MOCK, theme: system, ...picked }
   const set = (patch: Partial<MockSettings>) => {
     setMood(null)
@@ -166,7 +171,6 @@ export function Customize() {
   }
 
   const look = wallpaperLook(s.wallpaper)
-  const preset = ACCENTS.find((a) => a.color === s.accent)
 
   const setFont = (font: FontId) => {
     loadFont(font)
@@ -178,10 +182,11 @@ export function Customize() {
     setMood(null)
     setPicked((p) => ({
       ...p,
-      accent: pick(ACCENTS).color,
       wallpaper: pick(WALLPAPERS),
-      style: pick(STYLES).id,
+      fill: pick(FILLS).id,
+      color: pick(SWATCHES).color,
       palette: pick(PALETTES).id,
+      style: pick(STYLES).id,
       shape: pick(['squircle', 'circle'] as const),
       layout: pick(['grid', 'dock'] as const),
       font,
@@ -225,7 +230,7 @@ export function Customize() {
               intro
               feedDemo
               settings={s}
-              label={`Preview of your YourTab page: ${look.name} wallpaper, ${preset?.name.toLowerCase() ?? 'custom'} accent, ${s.theme} theme.`}
+              label={`Preview of your YourTab page: ${look.name} wallpaper, ${s.theme} theme${s.face ? ', the Face on' : ''}.`}
             />
           </div>
 
@@ -249,8 +254,8 @@ export function Customize() {
             </div>
 
             <div className="pg-body">
-              {tab === 'colors' && (
-                <div role="tabpanel" id="pg-panel-colors" aria-labelledby="pg-tab-colors" className="pg-tabpanel">
+              {tab === 'look' && (
+                <div role="tabpanel" id="pg-panel-look" aria-labelledby="pg-tab-look" className="pg-tabpanel">
                   <Group label="Theme">
                     <Segmented
                       name="pg-theme"
@@ -261,23 +266,6 @@ export function Customize() {
                       ]}
                       onChange={(theme) => set({ theme })}
                     />
-                  </Group>
-                  <Group label="Accent">
-                    <div className="swatches">
-                      {ACCENTS.map((a) => (
-                        <label key={a.color} className="swatch" style={{ '--sw': a.color } as CSSProperties} title={a.name}>
-                          <input type="radio" name="pg-accent" value={a.color} checked={s.accent === a.color} onChange={() => set({ accent: a.color })} />
-                          <span className="sr-only">{a.name}</span>
-                        </label>
-                      ))}
-                      <label
-                        className={`swatch swatch--custom${preset ? '' : ' is-on'}`}
-                        style={{ '--sw': preset ? undefined : s.accent } as CSSProperties}
-                        title="Any color"
-                      >
-                        <input type="color" value={s.accent} onChange={(e) => set({ accent: e.target.value })} aria-label="Pick any color" />
-                      </label>
-                    </div>
                   </Group>
                   <Switch label="Frosted glass" hint="See-through bars and tiles" checked={s.glass} onChange={(glass) => set({ glass })} />
                   <Group label="Typeface">
@@ -298,7 +286,7 @@ export function Customize() {
                   <Group label={`Wallpaper · ${look.name}`} note="Or use a photo or video of your own. It stays in your browser.">
                     <div className="pg-walls">
                       {WALLPAPERS.map((id) => (
-                        <label key={id} className="pg-wall" style={wallpaperPreview(id, s.accent)} title={wallpaperLook(id).name}>
+                        <label key={id} className="pg-wall" style={wallpaperPreview(id)} title={wallpaperLook(id).name}>
                           <input type="radio" name="pg-wall" value={id} checked={s.wallpaper === id} onChange={() => set({ wallpaper: id, face: false })} />
                           <span className="sr-only">{wallpaperLook(id).name}</span>
                           {id === 'video' && (
@@ -350,7 +338,12 @@ export function Customize() {
                     />
                   </Group>
                   <Switch label="24-hour clock" checked={s.clock24} onChange={(clock24) => set({ clock24 })} />
-                  <Switch label="The Face" hint="Fills the page with your accent, and eats what you type" checked={s.face} onChange={(face) => set({ face })} />
+                  <Switch label="The Face" hint="Fills the page with a color you pick, and eats what you type" checked={s.face} onChange={(face) => set({ face })} />
+                  {s.face && (
+                    <Group label="Face color">
+                      <ColorSwatches name="pg-face" label="Face color" value={s.faceColor} onChange={(faceColor) => set({ faceColor })} />
+                    </Group>
+                  )}
                 </div>
               )}
 
@@ -360,7 +353,24 @@ export function Customize() {
                     <span>Display Text</span>
                     <input type="text" value={s.text} maxLength={18} placeholder="Your Name" onChange={(e) => set({ text: e.target.value, face: false })} />
                   </label>
-                  <Group label="Style">
+                  <Group
+                    label={s.fill === 'gradient' ? `Color · ${PALETTES.find((p) => p.id === s.palette)!.name}` : 'Color'}
+                    note={s.fill === 'theme' ? 'Black in light mode, white in dark mode.' : undefined}
+                  >
+                    <Segmented name="pg-fill" value={s.fill} options={FILLS} onChange={(fill) => set({ fill, face: false })} />
+                    {s.fill === 'color' && <ColorSwatches name="pg-color" label="Text color" value={s.color} onChange={(color) => set({ color, face: false })} />}
+                    {s.fill === 'gradient' && (
+                      <div className="swatches">
+                        {PALETTES.map((p) => (
+                          <label key={p.id} className="swatch" title={p.name} style={{ '--sw': `linear-gradient(135deg, ${p.colors.join(', ')})` } as CSSProperties}>
+                            <input type="radio" name="pg-palette" value={p.id} checked={s.palette === p.id} onChange={() => set({ palette: p.id as PaletteId, face: false })} />
+                            <span className="sr-only">{p.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </Group>
+                  <Group label="Animation">
                     <div className="pg-chips">
                       {STYLES.map((st) => (
                         <label key={st.id} className="pg-chip">
@@ -370,29 +380,6 @@ export function Customize() {
                       ))}
                     </div>
                   </Group>
-                  {s.style !== 'static' && (
-                    <Group label={`Palette · ${PALETTES.find((p) => p.id === s.palette)!.name}`}>
-                      <div className="swatches">
-                        {PALETTES.map((p) => (
-                          <label
-                            key={p.id}
-                            className="swatch"
-                            title={p.name}
-                            style={
-                              {
-                                '--sw': p.colors
-                                  ? `linear-gradient(135deg, ${p.colors.join(', ')})`
-                                  : `linear-gradient(135deg, ${s.accent}, color-mix(in oklab, ${s.accent} 55%, #e5245a))`,
-                              } as CSSProperties
-                            }
-                          >
-                            <input type="radio" name="pg-palette" value={p.id} checked={s.palette === p.id} onChange={() => set({ palette: p.id as PaletteId, face: false })} />
-                            <span className="sr-only">{p.name}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </Group>
-                  )}
                 </div>
               )}
             </div>
@@ -419,7 +406,7 @@ export function Customize() {
           </div>
 
           <p className="sr-only" aria-live="polite">
-            {`${look.name} wallpaper, ${preset?.name ?? 'custom'} accent, ${s.theme} theme${s.face ? ', the Face on' : ''}.`}
+            {`${look.name} wallpaper, ${s.theme} theme${s.face ? ', the Face on' : ''}.`}
           </p>
         </div>
 

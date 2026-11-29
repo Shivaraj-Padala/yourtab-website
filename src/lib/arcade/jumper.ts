@@ -37,7 +37,8 @@ interface Critter {
   dead: number // > 0 = squashed, counting down
 }
 interface S {
-  cols: Col[]
+  cols: Col[] // the level around the screen: columns the camera has passed are dropped
+  base: number // world column number of cols[0]
   coins: Coin[]
   critters: Critter[]
   x: number // hero world x (left edge)
@@ -56,7 +57,7 @@ interface S {
 }
 
 function gen(s: S) {
-  const at = s.cols.length
+  const at = s.base + s.cols.length
   const add = (ground: boolean, platform = false) => s.cols.push({ ground, platform })
   const kind = at < 8 ? 'run' : Math.random()
   if (kind === 'run' || (typeof kind === 'number' && kind < 0.3)) {
@@ -87,7 +88,7 @@ function gen(s: S) {
   }
 }
 
-const colAt = (s: S, wx: number) => s.cols[Math.floor(wx / TILE)]
+const colAt = (s: S, wx: number) => s.cols[Math.floor(wx / TILE) - s.base]
 const solidAt = (s: S, wx: number) => colAt(s, wx)?.ground ?? true
 
 export const jumper: Game<S> = {
@@ -96,6 +97,7 @@ export const jumper: Game<S> = {
     const groundTop = c.h - 8
     const s: S = {
       cols: [],
+      base: 0,
       coins: [],
       critters: [],
       x: 2 * TILE,
@@ -123,7 +125,13 @@ export const jumper: Game<S> = {
     }
     s.t += dt
     const cam = s.x - HERO_SX
-    while (s.cols.length * TILE < cam + c.w + 8 * TILE) gen(s)
+    while ((s.base + s.cols.length) * TILE < cam + c.w + 8 * TILE) gen(s)
+    // forget the level well behind the screen (critters look a little way back), or it grows forever
+    const gone = Math.floor(cam / TILE) - 4 - s.base
+    if (gone > 0) {
+      s.cols.splice(0, gone)
+      s.base += gone
+    }
     s.pops = updatePops(s.pops, dt)
     s.sparks = updateParticles(s.sparks, dt, 200)
     s.hurt = Math.max(0, s.hurt - dt)
@@ -247,8 +255,8 @@ export const jumper: Game<S> = {
 
     // terrain
     const first = Math.max(0, Math.floor(cam / TILE))
-    for (let i = first; i < first + Math.ceil(c.w / TILE) + 2 && i < s.cols.length; i++) {
-      const col = s.cols[i]
+    for (let i = first; i < first + Math.ceil(c.w / TILE) + 2 && i < s.base + s.cols.length; i++) {
+      const col = s.cols[i - s.base]
       const x = i * TILE - cam
       if (col.ground) {
         rect(c, x, s.groundTop, TILE, c.h - s.groundTop, '#a0703c')

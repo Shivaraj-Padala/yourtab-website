@@ -94,7 +94,12 @@ const FAQ = [
   },
   {
     q: 'Does it need an account?',
-    a: <p>No. There is nothing to sign up for. Add it to your browser and open a new tab.</p>,
+    a: (
+      <p>
+        No. There is nothing to sign up for. Add it to your browser and open a new tab: a short welcome asks your name, a theme
+        and a wallpaper, and you're set.
+      </p>
+    ),
   },
   {
     q: 'Where is my data stored?',
@@ -127,6 +132,15 @@ const FAQ = [
       <p>
         You can choose the engine YourTab searches with: Google, Bing, Brave Search or DuckDuckGo. Suggestions from it are off
         until you turn them on.
+      </p>
+    ),
+  },
+  {
+    q: 'Can I use it from the keyboard?',
+    a: (
+      <p>
+        Yes. Press <kbd>/</kbd> or just start typing to search, pick a result with the arrow keys, and play the games with the arrow
+        keys or WASD. <strong>Settings → Keyboard Shortcuts</strong> lists every key.
       </p>
     ),
   },

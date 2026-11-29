@@ -19,7 +19,6 @@
     0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)),
     0 calc(8 * var(--px)) calc(24 * var(--px)) light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35));
   --blob: 30%;
-  --ink: light-dark(var(--ink-l), var(--ink-d));
   --chrome: light-dark(#ecebe8, #1d1d21);
   --chrome-2: light-dark(#f7f6f4, #26262b);
   --chrome-line: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.07));
@@ -252,9 +251,9 @@
   background-size: calc(24 * var(--px)) calc(24 * var(--px));
   mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent);
 }
-/* the Face fills the page with the accent */
+/* the Face fills the page with its own color */
 .mock[data-wallpaper='face'] .nt-bg {
-  background: var(--accent);
+  background: var(--face-color);
 }
 .nt-video-wrap {
   position: absolute;
@@ -277,7 +276,7 @@
 
 /* the Face, at the top of the page (face.css) */
 .nt-face {
-  --face: var(--accent);
+  --face: var(--face-color);
   --skin-lid: color-mix(in srgb, var(--face) 84%, #6b1800);
   --skin-lo: color-mix(in srgb, var(--face) 70%, #7a1d00);
   --ink: color-mix(in srgb, var(--face) 14%, #1d0a05);
@@ -363,7 +362,9 @@
   text-shadow: 0 2px calc(24 * var(--px)) var(--lift);
 }
 .nt-date {
-  margin-top: 0.9em;
+  margin-bottom: 0.9em;
+  /* balances the letter-spacing after the last letter, so the date centers over the time */
+  padding-left: 0.14em;
   color: var(--muted);
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -386,13 +387,18 @@
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
-/* the Accent palette, derived from the accent with relative colors */
-.mock[data-palette='accent'] .nt-dt {
-  --c1: var(--accent);
-  --c2: var(--accent);
-  --c3: var(--accent);
-  --c2: oklch(from var(--accent) calc(l + 0.08) c calc(h + 55));
-  --c3: oklch(from var(--accent) l c calc(h - 55));
+/* Two independent choices, as in display.css: the fill (dt-fill-*) sets --c1…--c3, --dt-base and
+   --dt-flat; the style (dt-*) paints the text with them. A color or a gradient comes from
+   displayVars() in lib/mock.ts; Auto is set here. */
+.nt-dt {
+  --dt-base: var(--fg);
+}
+/* Auto: black / white with the theme */
+.dt-fill-theme {
+  --c1: var(--fg);
+  --c2: color-mix(in srgb, var(--fg) 40%, transparent);
+  --c3: var(--fg);
+  --dt-flat: linear-gradient(var(--fg), var(--fg));
 }
 .nt-dt-text {
   position: relative;
@@ -404,12 +410,9 @@
 .mock[data-tone='plain'] .nt-dt {
   filter: drop-shadow(0 calc(4 * var(--px)) calc(24 * var(--px)) var(--lift, transparent));
 }
-/* no animation: plain text in the accent, as a shade that reads on this wallpaper */
-.dt-static .nt-dt-text {
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  color: var(--ink);
-  transition: color 0.35s var(--ease);
+/* None: still, the fill as it is (a gradient runs across the letters) */
+.dt-none .nt-dt-text {
+  background-image: var(--dt-flat, linear-gradient(120deg, var(--c1), var(--c2) 55%, var(--c3)));
 }
 /* soft glow: a blurred copy of the text behind it (aurora, glow) */
 .dt-aurora::before,
@@ -425,9 +428,9 @@
   opacity: 0.45;
   pointer-events: none;
 }
-/* Shimmer: solid text with a band of color sweeping across */
+/* Shimmer: the letters' own color with a band of light sweeping across */
 .dt-shimmer .nt-dt-text {
-  background-image: linear-gradient(105deg, var(--fg) 0%, var(--fg) 38%, var(--c1) 46%, var(--c2) 50%, var(--c3) 54%, var(--fg) 62%, var(--fg) 100%);
+  background-image: linear-gradient(105deg, var(--dt-base) 0%, var(--dt-base) 38%, var(--c1) 46%, var(--c2) 50%, var(--c3) 54%, var(--dt-base) 62%, var(--dt-base) 100%);
   background-size: 250% 100%;
   animation: nt-shimmer 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite backwards;
 }
@@ -488,7 +491,7 @@
 .dt-spotlight .nt-dt-text {
   background-image:
     radial-gradient(closest-side, var(--c2), var(--c1) 45%, transparent 100%),
-    linear-gradient(color-mix(in srgb, var(--fg) 28%, transparent), color-mix(in srgb, var(--fg) 28%, transparent));
+    linear-gradient(color-mix(in srgb, var(--dt-base) 28%, transparent), color-mix(in srgb, var(--dt-base) 28%, transparent));
   background-size: 45% 260%, 100% 100%;
   background-position: 0% 50%, 0 0;
   background-repeat: no-repeat;

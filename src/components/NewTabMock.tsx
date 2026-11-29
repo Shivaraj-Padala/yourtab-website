@@ -1,17 +1,17 @@
 // YourTab's new tab page inside a browser window, rebuilt in HTML/CSS from the extension's own
 // styles (src/app/styles/app.css and glass.css, features/shortcuts/styles/grid.css and dock.css,
 // features/display-text/styles/display.css, features/wallpaper/lib/background.ts) and driven by the
-// same settings: wallpaper, theme, accent, glass, font, grid or dock, icon shape, Display Text,
-// clock and the Face. The page is laid out at the size of a 1280 × 760 window and scaled down as
-// one piece, so every value in mock.css matches the extension's (see --px there).
+// same settings: wallpaper, theme, glass, font, grid or dock, icon shape, Display Text, clock and
+// the Face. The page is laid out at the size of a 1280 × 760 window and scaled down as one piece,
+// so every value in mock.css matches the extension's (see --px there).
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { asset } from '../config'
-import { contrast, ensureContrast, MOCK_SURFACE } from '../lib/color'
+import { contrast } from '../lib/color'
 import { fontFamily } from '../lib/fonts'
 import { textWidth } from '../lib/flyingKeys'
 import { formatDate, useNow, useReducedMotion } from '../lib/hooks'
 import { useInView } from '../lib/useInView'
-import { DEFAULT_MOCK, PALETTES, type MockSettings } from '../lib/mock'
+import { ACCENT, DEFAULT_MOCK, displayVars, type MockSettings } from '../lib/mock'
 import { faceFeeder, useTypingDemo } from '../lib/typingDemo'
 import { VIDEO, wallpaperLook } from '../lib/wallpapers'
 import { FaceSvg } from './FaceSvg'
@@ -156,7 +156,7 @@ export function NewTabMock({ settings, intro = false, feedDemo = false, label, c
     active: feedDemo && !!settings?.face && inView && !reduced,
     script: ['cookies', 'pizza', 'hello'],
     layer: page,
-    skin: settings?.accent ?? DEFAULT_MOCK.accent,
+    skin: ACCENT, // keycaps are always the accent (flying-keys.css)
     setText: setTyped,
     scale,
     mouth: () => (page.current ? feed().point(page.current) : null),
@@ -173,24 +173,17 @@ export function NewTabMock({ settings, intro = false, feedDemo = false, label, c
   })
   const look = wallpaperLook(s.wallpaper)
 
-  // The Face fills the page with the accent and takes the place of the clock and Display Text.
-  const faceTone = contrast('#111111', s.accent) >= contrast('#ffffff', s.accent) ? 'dark' : 'light'
+  // The Face fills the page with its own color and takes the place of the clock and Display Text.
+  const faceTone = contrast('#111111', s.faceColor) >= contrast('#ffffff', s.faceColor) ? 'dark' : 'light'
   const tone = s.face ? faceTone : look.tone
-  // accent text uses a shade that reads on the wallpaper that's showing (--accent-ink-p)
-  const surface = s.face ? s.accent : look.surface
-  const inkL = ensureContrast(s.accent, surface ?? MOCK_SURFACE.light, 4.5)
-  const inkD = ensureContrast(s.accent, surface ?? MOCK_SURFACE.dark, 4.5)
 
-  const palette = PALETTES.find((p) => p.id === s.palette)?.colors
   const text = s.text.trim() || 'Your Name'
 
   const style = {
-    '--accent': s.accent,
-    '--ink-l': inkL,
-    '--ink-d': inkD,
+    '--accent': ACCENT,
+    '--face-color': s.faceColor,
     '--mock-font': fontFamily(s.font),
     '--len': Math.max(9, text.length),
-    ...(palette && { '--c1': palette[0], '--c2': palette[1], '--c3': palette[2] }),
   } as CSSProperties
 
   const dock = s.layout === 'dock'
@@ -207,7 +200,6 @@ export function NewTabMock({ settings, intro = false, feedDemo = false, label, c
       data-wallpaper={s.face ? 'face' : look.css ? 'css' : s.wallpaper}
       data-tone={tone}
       data-shape={s.shape}
-      data-palette={palette ? 'named' : 'accent'}
       style={style}
       role="img"
       aria-label={label}
@@ -276,11 +268,11 @@ export function NewTabMock({ settings, intro = false, feedDemo = false, label, c
             {!s.face && (
               <>
                 <div className="nt-clock">
-                  <span className="nt-time">{timeText(now, s.clock24)}</span>
                   <span className="nt-date">{formatDate(now).replace(',', '')}</span>
+                  <span className="nt-time">{timeText(now, s.clock24)}</span>
                 </div>
                 <div className="nt-display">
-                  <span className={`nt-dt dt-${s.style}`} data-text={text}>
+                  <span className={`nt-dt dt-${s.style} dt-fill-${s.fill}`} style={displayVars(s)} data-text={text}>
                     <span className="nt-dt-text">{text}</span>
                   </span>
                 </div>

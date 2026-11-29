@@ -58,10 +58,10 @@ function ShortcutsArt() {
   )
 }
 
-/* ───────── Display Text: the four animated styles ───────── */
+/* ───────── Display Text: the four animations, each in a different gradient ───────── */
 
 const DT_STYLES = [
-  { id: 'shimmer', name: 'Shimmer', palette: 'Accent', colors: ['#fb542b', '#ff8a3d', '#e5245a'] },
+  { id: 'shimmer', name: 'Shimmer', palette: 'Berry', colors: ['#e03e7d', '#ae3ec9', '#f0457a'] },
   { id: 'aurora', name: 'Aurora', palette: 'Cosmic', colors: ['#7048e8', '#e64980', '#4c6ef5'] },
   { id: 'glow', name: 'Glow', palette: 'Ocean', colors: ['#1c7ed6', '#15aabf', '#5c7cfa'] },
   { id: 'spotlight', name: 'Spotlight', palette: 'Sunset', colors: ['#ff5e62', '#ff9966', '#e8467c'] },
@@ -206,7 +206,7 @@ export function Features() {
           </Tile>
 
           <Tile className="tile--display" art={<DisplayArt />} title="Your name, in lights">
-            <p>A big headline across your page in Shimmer, Aurora, Glow or Spotlight, with a dozen palettes to choose from.</p>
+            <p>A big headline across your page in any color or gradient, still or animated: Shimmer, Aurora, Glow or Spotlight.</p>
           </Tile>
 
 

@@ -74,7 +74,7 @@ export function Hero() {
         <NewTabMock
           intro
           className="hero-mock"
-          settings={{ layout: 'dock', wallpaper: 'video', text: 'Shivaraj Padala' }}
+          settings={{ layout: 'dock', wallpaper: 'video', text: 'Shivaraj Padala', fill: 'gradient', palette: 'sunset' }}
           label="The YourTab new tab page over a video wallpaper: the time and date, a large Shivaraj Padala headline, a search bar, and a dock of shortcuts along the bottom."
         />
       </div>

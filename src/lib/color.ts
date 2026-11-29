@@ -1,5 +1,5 @@
-// A small port of YourTab's color engine (src/lib/color.ts in the extension):
-// any accent gets a shade of the same hue that stays readable on the surface behind it.
+// A small port of YourTab's color engine (src/lib/color.ts in the extension): contrast math, and
+// a shade of any color, the same hue, that stays readable on the surface behind it.
 
 type Rgb = [number, number, number]
 
@@ -21,7 +21,7 @@ interface Oklch {
   h: number
 }
 
-function hexToOklch(hex: string): Oklch {
+export function hexToOklch(hex: string): Oklch {
   const [r, g, b] = hexToRgb(hex).map(toLinear)
   const l_ = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
   const m_ = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
@@ -48,7 +48,7 @@ function oklchToLinear({ l, c, h }: Oklch): Rgb {
 
 const inGamut = (rgb: Rgb) => rgb.every((v) => v >= -1e-4 && v <= 1 + 1e-4)
 
-function oklchToHex(color: Oklch): string {
+export function oklchToHex(color: Oklch): string {
   let rgb = oklchToLinear(color)
   if (!inGamut(rgb)) {
     let lo = 0

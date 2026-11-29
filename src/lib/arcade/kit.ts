@@ -45,16 +45,21 @@ export function rect(c: Screen, x: number, y: number, w: number, h: number, colo
   c.ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
 }
 
-/** Text-grid sprite: one char per pixel block, '.' = transparent. */
+/**
+ * Text-grid sprite: one char per pixel block, '.' = transparent. Drawn every frame for every car,
+ * critter and hero, so it walks the strings in place instead of spreading each row into an array.
+ */
 export function sprite(c: Screen, rows: string[], colors: Record<string, string>, x: number, y: number, scale = 2, flip = false) {
   const w = rows[0].length
-  rows.forEach((row, j) =>
-    [...row].forEach((ch, i) => {
-      if (ch === '.') return
+  for (let j = 0; j < rows.length; j++) {
+    const row = rows[j]
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i]
+      if (ch === '.') continue
       c.ctx.fillStyle = colors[ch] ?? c.ink
       c.ctx.fillRect(Math.round(x + (flip ? w - 1 - i : i) * scale), Math.round(y + j * scale), scale, scale)
-    }),
-  )
+    }
+  }
 }
 
 export function withAlpha(c: Screen, a: number, draw: () => void) {

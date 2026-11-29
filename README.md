@@ -54,9 +54,9 @@ src/
     FaceSection.tsx      the Face: eyes follow the cursor, blinks, winks, catches typed letters
     Bottom.tsx           privacy, FAQ, final call to action, footer
     Install.tsx          "Add to Chrome", or a desktop-only note on phones and tablets
-  lib/color.ts           a port of the extension's contrast engine
+  lib/color.ts           a port of the extension's contrast engine and color conversions
   lib/wallpapers.ts      the extension's gradients (exact CSS), plain colors, video
-  lib/mock.ts            the settings the mock understands, and a fresh install's defaults
+  lib/mock.ts            the settings the mock understands, a fresh install's defaults, Display Text colors
   lib/fonts.ts           the 10 typefaces; each loads only when picked in the playground
   lib/browser.ts         which browser is visiting, and where it installs from
   lib/flyingKeys.ts      the extension's flying keys (and the Face eating them), ported
@@ -75,8 +75,9 @@ public/
 ```
 
 **Colors.** Every text color is checked for WCAG AA. The brand orange `#fb542b` is used for
-decoration, `--accent-ink` for orange text, and `--accent-fill` behind white text. The demo
-derives a readable text shade for any accent, the same way the extension does.
+decoration, `--accent-ink` for orange text, and `--accent-fill` behind white text. Like the
+extension, the mock has one fixed accent (that same orange, `ACCENT` in `lib/mock.ts`); what you
+can color is the wallpaper, the Display Text (Auto, any color, or a gradient) and the Face.
 
 **The mock new tab page** copies the extension's defaults and values from `src/app/styles/app.css`
 and `glass.css`, `src/features/shortcuts/styles/grid.css` and `dock.css`, and
